@@ -36,7 +36,8 @@ export const plugin: PluginRegistration = {
         try {
           await callable();
         } finally {
-          const changedValues = diffValues(beforeValues, props.client.global);
+          const afterValues = new Map(props.client.global);
+          const changedValues = diffValues(beforeValues, afterValues);
           writeValues(changedValues);
         }
       },

@@ -20,13 +20,25 @@ export interface HttpScriptApi {
 /** The client interface that embedded scripts can reference */
 export interface Client {
   // Standard .http API
-  global: Map<string,string>;
+  global: Variables;
   assert(expr: unknown, msg?: string): asserts expr;
   log(text: string): void;
   test(title: string, callback: () => void): void;
   // Extra API for our runtime
   performStep(opts: StepOpts): Promise<void>;
 };
+export interface Variables extends Iterable<readonly [string, string]> {
+  /** Saves the variable with the varName name to the storage and sets its value to varValue */
+  set(varName: string, varValue: string): void;
+  /** Returns the value of the varName variable */
+  get(varName: string): string | undefined;
+  /** Checks whether the global object has no variables defined */
+  isEmpty(): boolean;
+  /** Removes the varName variable from the variables storage */
+  clear(varName: string): void;
+  /** Removes all variables from the variables storage */
+  clearAll(): void;
+}
 
 type TimeoutDuration = {
   /** By default, the timeout values are in seconds, but you can add an explicit unit of time */
@@ -118,9 +130,9 @@ export type HeaderPost = {
 
 // https://www.jetbrains.com/help/idea/http-response-reference.html#request-properties
 type HttpRequestCommon = {
-  environment: Map<string,string>;
+  environment: Variables;
   method: string;
-  variables: Map<string,string>;
+  variables: Variables;
   // iteration()
   // templateValue(Integer)
 };

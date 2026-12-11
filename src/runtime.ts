@@ -8,7 +8,7 @@
 
 import { parseArgs } from '@std/cli/parse-args';
 
-import type { HeaderPost, HeaderPre, Client, HttpRequestPre, HttpScriptApi, StepOpts, PluginRegistration } from './types.ts';
+import type { HeaderPost, HeaderPre, Client, HttpRequestPre, HttpScriptApi, StepOpts, PluginRegistration, Variables } from './types.ts';
 import { HooksManager } from "./hooks.ts";
 export type { Client };
 
@@ -36,7 +36,7 @@ export class HttpScript implements HttpScriptApi {
 }
 
 export class HttpClient implements Client {
-  public readonly global: Map<string,string> = new Map;
+  public readonly global = new VariablesMap;
 
   private readonly hooks = new HooksManager;
 
@@ -81,7 +81,7 @@ export class HttpClient implements Client {
       }
 
       const environment = this.global;
-      const variables = new Map<string,string>();
+      const variables = new VariablesMap;
 
       function replaceVars(text: string) {
         return text.replaceAll(/{{([^}]+)}}/g, (capture, varName) => {
@@ -234,6 +234,28 @@ export class HttpClient implements Client {
     }
   }
 
+}
+
+class VariablesMap implements Variables {
+  #storage = new Map<string,string>;
+  set(varName: string, varValue: string): void {
+    this.#storage.set(varName, varValue);
+  }
+  get(varName: string): string | undefined {
+    return this.#storage.get(varName);
+  }
+  isEmpty(): boolean {
+    return this.#storage.size == 0;
+  }
+  clear(varName: string): void {
+    this.#storage.delete(varName);
+  }
+  clearAll(): void {
+    this.#storage.clear();
+  }
+  [Symbol.iterator](): Iterator<readonly [string, string]> {
+    return this.#storage[Symbol.iterator]();
+  }
 }
 
 export function wait(seconds: number): Promise<void> {
